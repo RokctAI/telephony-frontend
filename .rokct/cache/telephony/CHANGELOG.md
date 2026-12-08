@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.1
+
+* The site credit's heart is base's red breathing heart (Ray, 2026-12-08: all sites use base's Built with ♥ by CORTEX). The footer no longer passes its own heartClassName or tints the heart. Needs base_sdk >= 1.72.0.
+
 ## 1.7.0
 
 * feat(i18n): landing, order and portal text reads in Afrikaans when the visitor
