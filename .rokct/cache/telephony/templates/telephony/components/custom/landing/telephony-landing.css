@@ -309,7 +309,6 @@ html:has(.tel){scroll-behavior:smooth}
 .tel .foot nav{display:flex;gap:22px;flex-wrap:wrap}
 .tel .foot-brand{font-size:18px}
 .tel .foot-brand .mark{width:28px;height:28px;border-radius:7px}
-.tel .heart{color:var(--accent)}
 
 /* reveal: hidden only once the client has armed it, so the page reads
    whole without JavaScript */

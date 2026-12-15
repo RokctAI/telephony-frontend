@@ -587,7 +587,7 @@ export function TelephonyLanding({ fontClassName = "" }: TelephonyLandingProps) 
       <footer>
         <div className="wrap foot">
           <TelephonyLogo className="brand foot-brand" />
-          <SiteCredit as="span" siteName={TELEPHONY_SITE_NAME} heartClassName="heart" />
+          <SiteCredit as="span" siteName={TELEPHONY_SITE_NAME} />
           <nav>
             {TELEPHONY_FOOTER_NAV.map((item) => (
               <a key={item.href} href={item.href}>
