@@ -1,6 +1,7 @@
 {
     "name": "telephony_sdk",
-    "version": "1.7.1",
+    "version": "1.8.0",
+    "_comment_version_1_8_0": "1.7.1 -> 1.8.0 (built by Claude Duet, 2026-12-19; Ray: the telephony site stays as a CORTEX case study, but the Telephony Free and Pro plans are dropped and calls come with Team and Ultra): the telephony block's /landing sold those two plans and now sends visitors to the Rokct Telecom page at / through base_sdk 1.75.0's landing-redirect registry (needs base_sdk >= 1.75.0). Its landing sections and their copy are removed: telephony-features-section, telephony-pricing-section, landing/telephony-page-sections, telephony-hero-copy, telephony-hero-form and telephony-plans-query. The / page, header menu, site metadata and icons are unchanged.",
     "installs": [],
     "dependencies": {},
     "devDependencies": {},
@@ -70,36 +71,12 @@
                     "to": "app/page.tsx"
                 },
                 {
-                    "from": "templates/telephony/components/custom/landing/telephony-page-sections.ts",
-                    "to": "components/custom/landing/telephony-page-sections.ts"
-                },
-                {
-                    "from": "templates/telephony/components/custom/telephony-features-section.tsx",
-                    "to": "components/custom/telephony-features-section.tsx"
-                },
-                {
-                    "from": "templates/telephony/components/custom/telephony-pricing-section.tsx",
-                    "to": "components/custom/telephony-pricing-section.tsx"
-                },
-                {
-                    "from": "templates/telephony/components/custom/landing/telephony-hero-copy.ts",
-                    "to": "components/custom/landing/telephony-hero-copy.ts"
-                },
-                {
-                    "from": "templates/telephony/components/custom/landing/telephony-hero-form.tsx",
-                    "to": "components/custom/landing/telephony-hero-form.tsx"
-                },
-                {
                     "from": "templates/telephony/components/custom/landing/telephony-header-menu.ts",
                     "to": "components/custom/landing/telephony-header-menu.ts"
                 },
                 {
                     "from": "templates/telephony/components/custom/landing/telephony-site-metadata.ts",
                     "to": "components/custom/landing/telephony-site-metadata.ts"
-                },
-                {
-                    "from": "templates/telephony/components/custom/landing/telephony-plans-query.ts",
-                    "to": "components/custom/landing/telephony-plans-query.ts"
                 },
                 {
                     "from": "templates/telephony/components/custom/landing/telephony-brand.ts",
@@ -161,26 +138,6 @@
             "devDependencies": {},
             "integrations": [
                 {
-                    "target": "components/custom/landing/hero-copy.ts",
-                    "placeholder": "// @rokct-sdk-hero-copy-start",
-                    "replacement": "  { id: \"telephony-hero-copy\", load: () => import(\"@/components/custom/landing/telephony-hero-copy\") },"
-                },
-                {
-                    "target": "components/custom/landing/hero-form.ts",
-                    "placeholder": "// @rokct-sdk-hero-form-start",
-                    "replacement": "  { id: \"telephony-hero-form\", load: () => import(\"@/components/custom/landing/telephony-hero-form\") },"
-                },
-                {
-                    "target": "components/custom/landing/page-sections.ts",
-                    "placeholder": "// @rokct-sdk-page-sections-start",
-                    "replacement": "  { id: \"telephony-features-section\", load: () => import(\"@/components/custom/telephony-features-section\") },"
-                },
-                {
-                    "target": "components/custom/landing/page-sections.ts",
-                    "placeholder": "// @rokct-sdk-page-sections-start",
-                    "replacement": "  { id: \"telephony-pricing-section\", load: () => import(\"@/components/custom/telephony-pricing-section\") },"
-                },
-                {
                     "target": "components/custom/landing/header-menu.ts",
                     "placeholder": "// @rokct-sdk-header-menu-start",
                     "replacement": "  { id: \"telephony-header-menu\", load: () => import(\"@/components/custom/landing/telephony-header-menu\") },"
@@ -191,21 +148,17 @@
                     "replacement": "  { id: \"telephony-site-metadata\", load: () => import(\"@/components/custom/landing/telephony-site-metadata\") },"
                 },
                 {
-                    "target": "components/custom/landing/plans-query.ts",
-                    "placeholder": "// @rokct-sdk-plans-query-start",
-                    "replacement": "  { id: \"telephony-plans\", load: () => import(\"@/components/custom/landing/telephony-plans-query\") },"
+                    "target": "components/custom/landing/landing-redirect.ts",
+                    "placeholder": "// @rokct-sdk-landing-redirect-start",
+                    "replacement": "  { id: \"telephony-landing-redirect\", to: \"/\" },"
                 }
             ],
             "requires": [
-                "app/actions/base/landing.ts",
                 "app/landing/page.tsx",
                 "components/custom/landing/header-auth.ts",
                 "components/custom/landing/header-menu.ts",
-                "components/custom/landing/hero-copy.ts",
-                "components/custom/landing/hero-form.ts",
                 "components/custom/landing/landing-config.ts",
-                "components/custom/landing/page-sections.ts",
-                "components/custom/landing/plans-query.ts",
+                "components/custom/landing/landing-redirect.ts",
                 "components/custom/landing/site-credit.ts",
                 "components/custom/landing/site-metadata.ts",
                 "components/custom/header-auth-slot.tsx",
