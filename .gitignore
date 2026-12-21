@@ -166,6 +166,7 @@ next-env.d.ts
 /components/custom/landing/install-offer.ts
 /components/custom/landing/landing-config.ts
 /components/custom/landing/landing-page.ts
+/components/custom/landing/landing-redirect.ts
 /components/custom/landing/legal-links.ts
 /components/custom/landing/network-sites.ts
 /components/custom/landing/network-strip.ts
@@ -179,15 +180,11 @@ next-env.d.ts
 /components/custom/landing/telephony-brand.ts
 /components/custom/landing/telephony-fonts.ts
 /components/custom/landing/telephony-header-menu.ts
-/components/custom/landing/telephony-hero-copy.ts
-/components/custom/landing/telephony-hero-form.tsx
 /components/custom/landing/telephony-landing-config.ts
 /components/custom/landing/telephony-landing.client.tsx
 /components/custom/landing/telephony-landing.css
 /components/custom/landing/telephony-landing.tsx
 /components/custom/landing/telephony-logo.tsx
-/components/custom/landing/telephony-page-sections.ts
-/components/custom/landing/telephony-plans-query.ts
 /components/custom/landing/telephony-site-metadata.ts
 /components/custom/landing/testimonials-marquee.tsx
 /components/custom/language-toggle.tsx
@@ -196,6 +193,7 @@ next-env.d.ts
 /components/custom/nav/admin-nav.tsx
 /components/custom/nav/client-nav.tsx
 /components/custom/nav/nav-user.tsx
+/components/custom/nav/sdk-access.ts
 /components/custom/nav/team-switcher.tsx
 /components/custom/network-strip.tsx
 /components/custom/paas-login.tsx
@@ -208,8 +206,6 @@ next-env.d.ts
 /components/custom/submit-button.tsx
 /components/custom/telecom-auth/telecom-auth-copy.ts
 /components/custom/telecom-auth/telecom-auth.css
-/components/custom/telephony-features-section.tsx
-/components/custom/telephony-pricing-section.tsx
 /components/custom/theme-provider.client.tsx
 /components/ui/date-range-picker.tsx
 /db/index.ts

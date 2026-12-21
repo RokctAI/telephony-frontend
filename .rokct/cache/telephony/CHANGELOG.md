@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.0
+
+* The telephony site's /landing sends visitors to the Rokct Telecom page at / (Ray 2026-12-19: the site stays as a CORTEX case study, and the Telephony Free and Pro plans it sold are dropped; calls come with Team and Ultra). Uses base_sdk 1.75.0's landing-redirect registry (needs base_sdk >= 1.75.0). The storefront's hero copy, hero form, features and pricing sections and plans query are removed. The / page is unchanged. Built by Claude Duet.
+
 ## 1.7.1
 
 * The site credit's heart is base's red breathing heart (Ray, 2026-12-08: all sites use base's Built with ♥ by CORTEX). The footer no longer passes its own heartClassName or tints the heart. Needs base_sdk >= 1.72.0.

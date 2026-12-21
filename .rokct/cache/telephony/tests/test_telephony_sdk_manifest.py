@@ -36,13 +36,12 @@ LANDING_TEMPLATES = os.path.join(TEMPLATES, "telephony")
 LICENSE_FIRST_LINE = "Copyright (c) 2026 ROKCT INTELLIGENCE (PTY) LTD"
 
 # base_sdk's seven landing registries and the marker each is filled at.
+# 1.8.0: the storefront's hero, sections and plans query are gone (the Telephony Free and Pro plans were dropped,
+# Ray 2026-12-19); /landing goes to the Rokct Telecom page at / through base_sdk 1.75.0's landing-redirect.
 LANDING_MARKERS = {
-    "components/custom/landing/hero-copy.ts": "// @rokct-sdk-hero-copy-start",
-    "components/custom/landing/hero-form.ts": "// @rokct-sdk-hero-form-start",
-    "components/custom/landing/page-sections.ts": "// @rokct-sdk-page-sections-start",
     "components/custom/landing/header-menu.ts": "// @rokct-sdk-header-menu-start",
     "components/custom/landing/site-metadata.ts": "// @rokct-sdk-site-metadata-start",
-    "components/custom/landing/plans-query.ts": "// @rokct-sdk-plans-query-start",
+    "components/custom/landing/landing-redirect.ts": "// @rokct-sdk-landing-redirect-start",
 }
 
 # Words no shipped template may carry: nothing is demonstrative or invented.
@@ -108,7 +107,7 @@ class TestManifestShape(unittest.TestCase):
 
     def test_identity(self):
         self.assertEqual(self.manifest["name"], "telephony_sdk")
-        self.assertEqual(self.manifest["version"], "1.7.1")
+        self.assertEqual(self.manifest["version"], "1.8.0")
 
     def test_top_level_installs_nothing(self):
         # Both halves are app_type-scoped: a host that names neither role
@@ -198,7 +197,7 @@ class TestTelephonyBlock(unittest.TestCase):
 
     def test_installs_mirror_the_host_layout(self):
         installs = self.block["installs"]
-        self.assertEqual(len(installs), 22)
+        self.assertEqual(len(installs), 16)
         for entry in installs:
             self.assertTrue(entry["from"].startswith("templates/telephony/"), entry)
             self.assertEqual(entry["from"][len("templates/telephony/") :], entry["to"])
@@ -220,29 +219,26 @@ class TestTelephonyBlock(unittest.TestCase):
 
     def test_one_line_per_registry(self):
         integrations = self.block["integrations"]
-        self.assertEqual(len(integrations), 7)
-        by_target = {}
+        self.assertEqual(len(integrations), 3)
         for entry in integrations:
             self.assertEqual(LANDING_MARKERS[entry["target"]], entry["placeholder"])
-            self.assertRegex(
-                entry["replacement"],
-                r'^  \{ id: "telephony-[a-z-]+", load: \(\) => import\("@/components/custom/[a-z/-]+"\) \},$',
-            )
-            by_target.setdefault(entry["target"], []).append(entry)
-        # page-sections merges every contributor: two sections there; the
-        # single-answer registries get exactly one line each.
-        self.assertEqual(
-            len(by_target["components/custom/landing/page-sections.ts"]), 2
-        )
-        for target, entries in by_target.items():
-            if target != "components/custom/landing/page-sections.ts":
-                self.assertEqual(len(entries), 1, target)
-        self.assertEqual(set(by_target), set(LANDING_MARKERS))
+        self.assertEqual({e["target"] for e in integrations}, set(LANDING_MARKERS))
+        redirect = [e for e in integrations if e["target"].endswith("landing-redirect.ts")]
+        self.assertEqual(redirect[0]["replacement"], '  { id: "telephony-landing-redirect", to: "/" },')
+        for entry in integrations:
+            if entry is not redirect[0]:
+                self.assertRegex(
+                    entry["replacement"],
+                    r'^  \{ id: "telephony-[a-z-]+", load: \(\) => import\("@/components/custom/[a-z/-]+"\) \},$',
+                )
 
     def test_every_registered_module_is_installed(self):
         installed = {e["to"] for e in self.block["installs"]}
         for entry in self.block["integrations"]:
-            module = re.search(r'import\("@/([^"]+)"\)', entry["replacement"]).group(1)
+            found = re.search(r'import\("@/([^"]+)"\)', entry["replacement"])
+            if not found:
+                continue  # the landing redirect names a path, not a module
+            module = found.group(1)
             candidates = {module + ".ts", module + ".tsx"}
             self.assertTrue(candidates & installed, module)
 
@@ -250,15 +246,11 @@ class TestTelephonyBlock(unittest.TestCase):
         self.assertEqual(
             self.block["requires"],
             [
-                "app/actions/base/landing.ts",
                 "app/landing/page.tsx",
                 "components/custom/landing/header-auth.ts",
                 "components/custom/landing/header-menu.ts",
-                "components/custom/landing/hero-copy.ts",
-                "components/custom/landing/hero-form.ts",
                 "components/custom/landing/landing-config.ts",
-                "components/custom/landing/page-sections.ts",
-                "components/custom/landing/plans-query.ts",
+                "components/custom/landing/landing-redirect.ts",
                 "components/custom/landing/site-credit.ts",
                 "components/custom/landing/site-metadata.ts",
                 "components/custom/header-auth-slot.tsx",
@@ -269,19 +261,14 @@ class TestTelephonyBlock(unittest.TestCase):
 
 
 class TestLandingTemplates(unittest.TestCase):
-    def test_plans_query_literal(self):
-        src = read(
-            os.path.join(
-                LANDING_TEMPLATES,
-                "components/custom/landing/telephony-plans-query.ts",
-            )
-        )
-        self.assertIn('const TELEPHONY_CATEGORY = "Telephony";', src)
-        self.assertIn('["plan_category", "=", TELEPHONY_CATEGORY]', src)
-        self.assertIn("LANDING_CONFIG.plansQuery", src)
-        for name in PLAN_NAMES:
-            self.assertNotIn(name, src)
-        self.assertNotIn('"name"', src)
+    def test_the_storefront_sections_are_gone(self):
+        # Ray 2026-12-19: the Telephony Free and Pro plans are dropped; the site stays as a CORTEX case study, so
+        # / keeps its own page and /landing (which sold those plans) goes to it.
+        custom = os.path.join(LANDING_TEMPLATES, "components", "custom")
+        for name in ("telephony-features-section.tsx", "telephony-pricing-section.tsx",
+                     "landing/telephony-page-sections.ts", "landing/telephony-hero-copy.ts",
+                     "landing/telephony-hero-form.tsx", "landing/telephony-plans-query.ts"):
+            self.assertFalse(os.path.exists(os.path.join(custom, name)), name)
 
     def test_root_page_draws_the_landing(self):
         src = read(os.path.join(LANDING_TEMPLATES, "app/page.tsx"))
@@ -332,16 +319,6 @@ class TestLandingTemplates(unittest.TestCase):
             block = json.load(f)["app_type"]["telephony"]
         self.assertIn("public/rokct-telecom-icon.png", {e["to"] for e in block["installs"]})
         self.assertNotIn("ogImage:", src)
-
-    def test_pricing_section_stands_down_without_rows(self):
-        src = read(
-            os.path.join(
-                LANDING_TEMPLATES, "components/custom/telephony-pricing-section.tsx"
-            )
-        )
-        self.assertIn("renders: ({ plans }) => showsPricing(plans)", src)
-        self.assertIn("LANDING_CONFIG.planSignupUrl(plan.plan_name)", src)
-        self.assertIn("is_per_seat_plan", src)
 
     def test_no_forbidden_words_no_literal_colours(self):
         page_files = {os.path.join(LANDING_PAGE_DIR, n) for n in LANDING_PAGE_FILES}
@@ -534,7 +511,7 @@ class TestRokctTelecomLogo(unittest.TestCase):
 
     def test_changelog_records_1_4_0(self):
         log = read(os.path.join(SDK_DIR, "CHANGELOG.md"))
-        self.assertTrue(log.startswith("# Changelog\n\n## 1.7.1\n"))
+        self.assertTrue(log.startswith("# Changelog\n\n## 1.8.0\n"))
         self.assertIn("\n## 1.4.0\n", log)
         self.assertIn("hardware#69", log.split("## 1.2.1", 1)[0])
 
