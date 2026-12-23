@@ -6,6 +6,7 @@ import "./globals.css";
 import type { Viewport } from "next";
 import { buildSiteMetadata } from "@/app/lib/site-metadata";
 import { SessionProvider } from "@/components/custom/session-provider";
+import { SiteToaster } from "@/components/custom/site-toaster";
 import { ThemeProvider } from "@/components/custom/theme-provider";
 import { getRequestLocale } from "@/app/lib/i18n/server";
 
@@ -57,6 +58,7 @@ export default async function RootLayout({
           disableTransitionOnChange
         >
           <SessionProvider>{children}</SessionProvider>
+          <SiteToaster />
         </ThemeProvider>
       </body>
     </html>
