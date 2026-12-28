@@ -107,7 +107,8 @@ class TestManifestShape(unittest.TestCase):
 
     def test_identity(self):
         self.assertEqual(self.manifest["name"], "telephony_sdk")
-        self.assertEqual(self.manifest["version"], "1.8.0")
+        top = re.search(r"^## (\S+)", read(os.path.join(SDK_DIR, "CHANGELOG.md")), re.M).group(1)
+        self.assertEqual(self.manifest["version"], top)
 
     def test_top_level_installs_nothing(self):
         # Both halves are app_type-scoped: a host that names neither role
@@ -137,17 +138,14 @@ class TestControlBlockIntact(unittest.TestCase):
             installs,
             [
                 ("templates/control/app/services/control", "app/services/control"),
-                ("templates/control/app/services/portal", "app/services/portal"),
                 (
                     "templates/control/app/actions/handson/control/telephony",
                     "app/actions/handson/control/telephony",
                 ),
-                ("templates/control/app/actions/portal", "app/actions/portal"),
                 (
                     "templates/control/app/handson/control/telephony",
                     "app/handson/control/telephony",
                 ),
-                ("templates/control/app/portal/telephony", "app/portal/telephony"),
                 # 1.6.0: the control pages' copy (the one telephony.json).
                 (
                     "templates/telephony/app/lib/i18n/sdk/telephony.json",
@@ -178,7 +176,30 @@ class TestControlBlockIntact(unittest.TestCase):
 
     def test_requires(self):
         self.assertIn("app/services/base/platform-gateway.ts", self.block["requires"])
-        self.assertEqual(len(self.block["requires"]), 12)
+        for name in self.block["requires"]:  # what base, control and i18n install, never a file of this SDK
+            self.assertRegex(name, r"^(app/services/(base|control)|app/lib/i18n|components/ui)/")
+
+    def test_the_phone_customer_pages_are_gone(self):
+        # Queue items 307 and 344: phone plans are no longer sold (calls come with Team and Ultra), and no site
+        # installs the sign-up, balance, top-up, checkout or subscription pages.
+        control = os.path.join(SDK_DIR, "templates", "control")
+        for folder in ("app/portal", "app/actions/portal", "app/services/portal"):
+            self.assertFalse(os.path.exists(os.path.join(control, folder)), folder)
+        for folder, _dirs, files in os.walk(control):
+            for name in files:
+                src = read(os.path.join(folder, name))
+                for word in ("portal/telephony", "provision_new_service", "provisionNewService",
+                             "getSystemControlClient"):
+                    self.assertNotIn(word, src, name)
+
+    def test_every_phrase_the_control_pages_use_is_in_both_languages(self):
+        with open(os.path.join(LANDING_TEMPLATES, "app/lib/i18n/sdk/telephony.json"), encoding="utf-8") as f:
+            phrases = json.load(f)
+        for folder, _dirs, files in os.walk(os.path.join(SDK_DIR, "templates", "control")):
+            for name in files:
+                for key in re.findall(r't\("telephony\.([a-z0-9_]+)"', read(os.path.join(folder, name))):
+                    for lang in ("en", "af"):
+                        self.assertIn(key, phrases[lang]["telephony"], (name, lang))
 
     def test_control_block_touches_no_landing_registry(self):
         targets = {i["target"] for i in self.block["integrations"]}
@@ -465,7 +486,7 @@ class TestRokctTelecomLogo(unittest.TestCase):
     def test_logo_links_home_with_bold_suffix(self):
         self.assertIn('<Link href="/" className={className}', self.logo)
         self.assertIn("aria-label={`${siteName} home`}", self.logo)
-        self.assertIn("<b>{tail}</b>", self.logo)
+        self.assertIn("<b>{tx(tail)}</b>", self.logo)
         self.assertNotIn('"use client"', self.logo)
         self.assertNotIn("useState", self.logo)
         self.assertIn("telephonyWordmark(siteName)", self.logo)
@@ -511,7 +532,7 @@ class TestRokctTelecomLogo(unittest.TestCase):
 
     def test_changelog_records_1_4_0(self):
         log = read(os.path.join(SDK_DIR, "CHANGELOG.md"))
-        self.assertTrue(log.startswith("# Changelog\n\n## 1.8.0\n"))
+        self.assertTrue(log.startswith("# Changelog\n\n## 1.9.0\n"))
         self.assertIn("\n## 1.4.0\n", log)
         self.assertIn("hardware#69", log.split("## 1.2.1", 1)[0])
 
@@ -566,7 +587,7 @@ class TestHeaderAuthSlot(unittest.TestCase):
             self.page,
         )
         self.assertIn(
-            "{hasHeaderAuth() && <a href={loginUrl}>{TELEPHONY_HEADER.login}</a>}",
+            "{hasHeaderAuth() && <a href={loginUrl}>{tx(TELEPHONY_HEADER.login)}</a>}",
             self.page,
         )
 

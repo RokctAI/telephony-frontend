@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.9.0
+
+* The phone customer pages (/portal/telephony: balance, top-up, checkout, subscription and call history) are removed, with their server actions, service and copy (queue item 344, Ray's yes). No site installs them, nobody has a phone line there, and calls come with Team and Ultra. The admin page stays, and the telephony site is unchanged. Built by Claude Duet.
+
+## 1.8.2
+
+* The phone sign-up page (/portal/telephony/signup) and its button on the phone portal are removed (queue item 307). Phone plans are no longer sold, calls come with Team and Ultra (Ray 2026-12-19), and the page called a client that never existed, so it could not work. Its copy (English and Afrikaans), server actions and service calls go with it. Built by Claude Duet.
+
+## 1.8.1
+
+* The checkout page reads a top-up's details as the signed-in customer who started it (queue item 305). Built by Claude Duet.
+
 ## 1.8.0
 
 * The telephony site's /landing sends visitors to the Rokct Telecom page at / (Ray 2026-12-19: the site stays as a CORTEX case study, and the Telephony Free and Pro plans it sold are dropped; calls come with Team and Ultra). Uses base_sdk 1.75.0's landing-redirect registry (needs base_sdk >= 1.75.0). The storefront's hero copy, hero form, features and pricing sections and plans query are removed. The / page is unchanged. Built by Claude Duet.
